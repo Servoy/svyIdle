@@ -1,6 +1,6 @@
 {
   "name": "@servoy/svyidle",
-  "version": "2026.9.0",
+  "version": "2026.9.1",
   "dependencies": {
     "tslib": "*"
   },
