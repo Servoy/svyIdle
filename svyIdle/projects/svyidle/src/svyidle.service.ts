@@ -31,6 +31,9 @@ export class SvyIdleService implements OnDestroy {
 
     eventToListenCallback: any;
     visibilityChangeCallback: any;
+    // the events the activity listener is actually registered for; this.events is already
+    // replaced by a new onIdle call before stop() runs, so stop() must not rely on it
+    private listenedEvents: string[] = [];
     
     private _initialized = false;
     private _initializing = false;
@@ -193,8 +196,8 @@ export class SvyIdleService implements OnDestroy {
 		this.eventToListenCallback = () => {
 			this.lastId = this.resetTimeout(this.lastId, true);
 		};
-		const eventsToListen = this.events.split(' ');
-		for (const eventToListen of eventsToListen) {
+		this.listenedEvents = this.events.split(' ');
+		for (const eventToListen of this.listenedEvents) {
 			this.doc.addEventListener(eventToListen, this.eventToListenCallback);
 		}
 				
@@ -236,11 +239,11 @@ export class SvyIdleService implements OnDestroy {
         if(this.visibilityChangeCallback) {
             this.doc.removeEventListener('visibilitychange', this.visibilityChangeCallback);
         }
-        if(this.events && this.eventToListenCallback) {
-            const eventsToListen = this.events.split(' ');
-            for (const eventToListen of eventsToListen) {
+        if(this.eventToListenCallback) {
+            for (const eventToListen of this.listenedEvents) {
                 this.doc.removeEventListener(eventToListen, this.eventToListenCallback);
             }
+            this.listenedEvents = [];
         }
         // Why is this keepTracking set to false here ?
         this.keepTracking = false;
